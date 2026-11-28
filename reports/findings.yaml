@@ -48,6 +48,6 @@ monitoring:
     Market: 38.62556
     Outskirts: 102.031746
   worst_served_group: Outskirts
-  mae_v1_on_check: null
-  mae_v2_on_check: null
+  mae_v1_on_check: 69.58041
+  mae_v2_on_check: 32.471473
   decision: null
