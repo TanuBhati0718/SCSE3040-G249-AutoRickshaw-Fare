@@ -1,50 +1,39 @@
-
-# MP072 findings
-group_id: "G249"
-problem_id: "MP072"
-
+group_id: G249
+problem_id: MP072
 data_issues:
   leaking_column:
     present: true
     column: fare_paid_receipt_rs
-
   unit_mixup:
     present: false
     column: null
     group_value: null
     factor: null
-
   sentinel_value:
     present: true
     column: distance_km
     value: 9999
     count: 70
-
   duplicate_rows:
     present: true
     count: 51
-
   stuck_sensor:
     present: false
     column: null
     start_date: null
     end_date: null
-
   target_typos:
     present: true
     count: 12
-
   spelling_variants:
     present: false
     column: null
     true_levels: null
-
 tracking:
   experiment_name: MP072_AutoRickshaw_Fare
   best_run_id: 45028a3dcaab4fe38e0c288408a6fa59
   registered_model_name: MP072_AutoRickshaw_Fare_Model
   champion_version: 1
-
 monitoring:
   psi:
     distance_km: null
@@ -55,9 +44,9 @@ monitoring:
     fuel_price_rs: null
   most_drifted_feature: null
   mae_by_group:
-    'Station Area': null
-    'Market': null
-    'Outskirts': null
+    Station Area: null
+    Market: null
+    Outskirts: null
   worst_served_group: null
   mae_v1_on_check: null
   mae_v2_on_check: null

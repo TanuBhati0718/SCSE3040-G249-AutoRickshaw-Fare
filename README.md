@@ -8,8 +8,13 @@ The project follows the multi-stage MLOps workflow defined in the SCSE3040 mini-
 
 ## Team Members
 
-- **Member 1:** Kanishk Dhiman
-- **Member 2:** Tanu Bhati
+- **Group:** G249
+- **Problem:** MP072 — Auto-Rickshaw Fare (Nagpur)
+
+| Enrolment No. | Name | GitHub |
+|---|---|---|
+| S24CSEU1835 | Kanishk Dhiman | @kvnishkdhiman |
+| S24CSEU2558 | Tanu Bhati | @TanuBhati0718 |
 
 ## Data
 
@@ -29,7 +34,8 @@ cd SCSE3040-G249-AutoRickshaw-Fare
 # Install dependencies
 pip install -r requirements.txt
 
-# Download DVC-tracked data
+# The raw CSVs are DVC-tracked and not committed.
+# If a DVC remote is configured, fetch them with:
 dvc pull
 ```
 
@@ -40,12 +46,24 @@ dvc pull
 ### Stage 1 Checklist
 
 - [x] Repository created and pushed to GitHub.
-- [x] Both participating members listed in this README.
+- [x] Both group members listed in this README with enrolment numbers.
 - [x] DVC initialized.
 - [x] `train.csv` and `later.csv` tracked using DVC.
 - [x] Data investigation script created.
 - [x] Seven required data checks implemented.
 - [x] Findings recorded in `reports/findings.yaml` under `data_issues`.
+
+### Stage 1 Findings
+
+| Problem | Present? | Details |
+|---|---|---|
+| `leaking_column` | Yes | `fare_paid_receipt_rs` — missing from the holdout file and almost equal to the target |
+| `unit_mixup` | No | — |
+| `sentinel_value` | Yes | `distance_km = 9999`, 70 rows |
+| `duplicate_rows` | Yes | 51 extra rows |
+| `stuck_sensor` | No | — |
+| `target_typos` | Yes | 12 rows with fares 10x too large |
+| `spelling_variants` | No | — |
 
 ### Run Data Investigation
 
@@ -53,7 +71,7 @@ dvc pull
 python -m src.data_investigation
 ```
 
-The script investigates seven data problems, including leaking columns, sentinel values, and duplicate rows, and updates `reports/findings.yaml`.
+The script checks all seven data problems and writes the `data_issues` block in `reports/findings.yaml`.
 
 ---
 
