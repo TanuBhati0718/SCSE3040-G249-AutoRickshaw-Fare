@@ -31,9 +31,9 @@ data_issues:
     true_levels: null
 tracking:
   experiment_name: MP072_AutoRickshaw_Fare
-  best_run_id: 45028a3dcaab4fe38e0c288408a6fa59
+  best_run_id: 27a17eb74ba44ef7ab25b7b8f777d5e5
   registered_model_name: MP072_AutoRickshaw_Fare_Model
-  champion_version: 1
+  champion_version: 2
 monitoring:
   psi:
     distance_km: 0.04212
@@ -50,4 +50,4 @@ monitoring:
   worst_served_group: Outskirts
   mae_v1_on_check: 69.58041
   mae_v2_on_check: 32.471473
-  decision: null
+  decision: promote
