@@ -1,6 +1,4 @@
 .venv/
-.venvdvc/
-add/
 venv/
 env/
 __pycache__/
@@ -9,14 +7,12 @@ __pycache__/
 .coverage
 htmlcov/
 mlruns/
+mlartifacts/
 *.log
 .env
 .env.*
 .vscode/
 
-# Generated experiment and prediction files
+# Generated experiment databases; keep the tracked MLflow database
 *.db
 !mlflow.db
-predictions/
-reports/*
-!reports/findings.yaml

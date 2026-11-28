@@ -166,3 +166,33 @@ Created automated tests using FastAPI TestClient.
 
 Four tests cover:
 1. `GET /health` endpoint.
+2. `POST /predict` with valid input.
+3. `POST /predict` rejects a negative `distance_km` with `422`.
+4. `POST /predict` rejects `fuel_price_rs` above `150` with `422`.
+
+The tests do not need the raw CSVs; they exercise the API against the committed champion model.
+
+**Result:** `python -m pytest -q` → `4 passed`.
+
+```bash
+source .venv312/bin/activate
+python -m pytest -q
+```
+
+### Stage 2 Checklist
+
+- [x] Cleaning code (`params.yaml`, `src/fare_model/data.py`)
+- [x] Train v1 with MLflow tracking (`data_sha256`, `mae`)
+- [x] Try 3+ settings (3 valid hyperparameter runs)
+- [x] Register best model + `@champion` alias (v1 registered)
+- [x] Write tests (4 TestClient tests passing)
+- [x] `mlflow.db` committed to GitHub with 3+ runs and registered model
+- [x] `reports/findings.yaml` tracking fields filled
+
+### Stage 2 Completion Notes
+
+- Restored `models/model.joblib` to the committed champion (`RandomForest_v3`, `300/16`) so the service loads the registered `@champion` model instead of the local v1 model.
+- Restored `mlflow.db` to the committed 7-run database, dropping the extra uncommitted duplicate v1 run.
+- Cleaned `.gitignore`: removed redundant `reports/*` / `!reports/findings.yaml`, removed `predictions/` so `predictions/holdout_predictions.csv` can be committed in Stage 4, and added `mlartifacts/`.
+- Completed the Task 5 test list and restored the Stage 2 checklist.
+- Verified `python -m pytest -q` → `4 passed` with the champion model loaded.
