@@ -1,5 +1,3 @@
-# Stage 1 data issues and Stage 2 tracking are complete.
-# Nulls under present: false problems are allowed; monitoring is completed in Stage 4.
 group_id: G249
 problem_id: MP072
 data_issues:
@@ -38,13 +36,13 @@ tracking:
   champion_version: 1
 monitoring:
   psi:
-    distance_km: null
-    wait_min: null
-    passengers: null
-    hour: null
-    luggage_bags: null
-    fuel_price_rs: null
-  most_drifted_feature: null
+    distance_km: 0.04212
+    wait_min: 0.022089
+    passengers: 0.007682
+    hour: 0.0619
+    luggage_bags: 0.035029
+    fuel_price_rs: 5.313458
+  most_drifted_feature: fuel_price_rs
   mae_by_group:
     Station Area: null
     Market: null
