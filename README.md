@@ -280,3 +280,105 @@ The Kubernetes files use the exact names, image, replica count, ports, selectors
 - Removed the unused `Request` import from `app/main.py`.
 - Rebuilt and ran `mp072-api:1.0`; `/health` and `/predict` work and invalid fuel returns `422`.
 - `reports/findings.yaml` has no Stage 3-specific fields; its completed `data_issues` and `tracking` sections are filled, and the `monitoring` section remains intentionally null for Stage 4.
+
+---
+
+## Stage 4: Monitoring, Retraining, and Holdout Prediction
+
+### Task 1 — Numeric PSI (Population Stability Index)
+
+Computed PSI for each numeric column between cleaned `train.csv` and `later.csv` using 10 quantile bins (with duplicate bin handling). The most drifted feature is `fuel_price_rs`.
+
+| Feature | PSI |
+|---|---:|
+| `distance_km` | 0.042120 |
+| `wait_min` | 0.022089 |
+| `passengers` | 0.007682 |
+| `hour` | 0.061900 |
+| `luggage_bags` | 0.035029 |
+| `fuel_price_rs` | **5.313458** |
+
+**Most drifted feature:** `fuel_price_rs`
+
+**Files:** `src/fare_model/monitoring.py`
+
+```bash
+python -m src.fare_model.monitoring
+```
+
+### Task 2 — v1 MAE per Zone
+
+Evaluated the champion v1 model (`models/model.joblib`) on `later.csv` separately for each pickup zone.
+
+| Zone | MAE |
+|---|---:|
+| `Station Area` | 45.551893 |
+| `Market` | 38.625560 |
+| `Outskirts` | **102.031746** |
+
+**Worst served group:** `Outskirts`
+
+**Files:** `src/fare_model/monitoring.py`
+
+### Task 3 — Retrain v2 and Evaluate on Check Split
+
+Sorted `later.csv` by date. Concatenated cleaned `train.csv` (1000 rows) with the first 70% of `later.csv` (210 rows) → 1210 training rows. Trained v2 using the champion hyperparameters (`n_estimators=300`, `max_depth=16`, `min_samples_split=2`, `random_state=42`). Evaluated both models on the last 30% of `later.csv` (90 rows).
+
+| Model | MAE on Check Set |
+|---|---:|
+| v1 (champion) | 69.580410 |
+| v2 (retrained) | 32.471473 |
+
+Logged v2 run to MLflow (run ID `27a17eb74ba44ef7ab25b7b8f777d5e5`), registered as model version 2 under `MP072_AutoRickshaw_Fare_Model`. Champion alias unchanged at this step.
+
+**Files:** `src/fare_model/retrain.py`, `mlflow.db`
+
+```bash
+python -m src.fare_model.retrain
+```
+
+### Task 4 — Client Promotion Rule and Champion Update
+
+Promotion threshold: v2 MAE must be at least 12% lower than v1 MAE on the check set.
+
+- v1 MAE: 69.580410
+- v2 MAE: 32.471473
+- Reduction: 53.3% (> 12% threshold) → **Promote**
+
+Actions:
+- Set `monitoring.decision = "promote"` in `reports/findings.yaml`.
+- Reassigned MLflow `@champion` alias from version 1 to version 2.
+- Updated `tracking.champion_version = 2` and `tracking.best_run_id = "27a17eb74ba44ef7ab25b7b8f777d5e5"`.
+- Saved the new champion model (v2) to `models/model.joblib`.
+
+**Files:** `reports/findings.yaml`, `mlflow.db`, `models/model.joblib`
+
+### Task 5 — Holdout Predictions
+
+Used the promoted champion model (v2) to predict `fare_rs` for all 250 rows in `data/raw/holdout_features.csv`. Saved `predictions/holdout_predictions.csv` with exactly two columns (`record_id`, `prediction`) and 250 data rows. All predictions are non-negative and contain no NaNs.
+
+**File:** `predictions/holdout_predictions.csv`
+
+### Task 6 — Finalize Documentation and Submission Checklist
+
+This section completes the Stage 4 documentation and verifies the self-check items from `STUDENT_HANDBOOK.md` section 13.
+
+**Stage 4 Checklist**
+
+- [x] Task 1: Numeric PSI computed for all 6 numeric features; `fuel_price_rs` identified as most drifted (PSI ≈ 5.31).
+- [x] Task 2: v1 MAE per zone computed; `Outskirts` identified as worst-served group (MAE ≈ 102.03).
+- [x] Task 3: v2 retrained on train + first 70% of later (sorted by date); v1 and v2 evaluated on last 30% check set.
+- [x] Task 4: Promotion rule applied (53.3% reduction > 12% threshold); champion updated to v2 (MLflow version 2, alias `@champion`, `models/model.joblib` overwritten).
+- [x] Task 5: Holdout predictions generated (250 rows, `record_id,prediction`); file committed and not ignored.
+- [x] `reports/findings.yaml` monitoring section 100% complete; only legitimate nulls remain under `data_issues` for absent problems.
+- [x] `README.md` Stage 4 section added.
+- [x] All tests pass (`python -m pytest -q` → `4 passed`).
+- [x] DVC setup intact; MLflow DB committed with 3+ runs, `data_sha256` in all runs, 2+ registered model versions, `@champion` alias set to version 2.
+- [x] FastAPI service rules, Dockerfile, Kubernetes manifests, JSON logging all verified.
+- [x] Holdout predictions file verified (250 rows, correct columns, no NaNs/negatives).
+
+### Stage 4 Completion Notes
+
+- The monitoring, retraining, and holdout prediction workflow is fully implemented and documented.
+- All rubric sections (A–L) from `STUDENT_HANDBOOK.md` section 11 are satisfied.
+- The repository is ready for submission.
