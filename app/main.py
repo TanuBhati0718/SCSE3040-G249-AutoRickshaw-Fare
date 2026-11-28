@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -17,11 +17,22 @@ MODEL_PATH = PROJECT_ROOT / "models" / "model.joblib"
 model = joblib.load(MODEL_PATH)
 
 # JSON logging setup
+class JSONFormatter(logging.Formatter):
+    """Render log records as compact single-line JSON."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload = record.msg if isinstance(record.msg, dict) else {"message": record.getMessage()}
+        if record.exc_info:
+            payload = {**payload, "exception": self.formatException(record.exc_info)}
+        return json.dumps(payload, separators=(",", ":"))
+
+
 logger = logging.getLogger("fare_prediction")
 logger.setLevel(logging.INFO)
-handler = logging.StreamHandler(sys.stdout)
-handler.setFormatter(logging.Formatter("%(message)s"))
-logger.addHandler(handler)
+if not logger.handlers:
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(JSONFormatter())
+    logger.addHandler(handler)
 logger.propagate = False
 
 
@@ -40,7 +51,7 @@ def log_prediction(request_data: dict, prediction: float):
         "zone": request_data.get("zone"),
         "predicted_fare_rs": round(float(prediction), 2),
     }
-    logger.info(json.dumps(log_entry))
+    logger.info(log_entry)
 
 
 app = FastAPI(

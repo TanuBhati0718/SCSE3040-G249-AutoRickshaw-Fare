@@ -1,3 +1,5 @@
+# Stage 1 data issues and Stage 2 tracking are complete.
+# Nulls under present: false problems are allowed; monitoring is completed in Stage 4.
 group_id: G249
 problem_id: MP072
 data_issues:

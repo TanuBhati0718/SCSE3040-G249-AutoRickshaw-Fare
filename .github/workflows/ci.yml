@@ -3,7 +3,6 @@ name: MP072 CI
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
 

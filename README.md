@@ -196,3 +196,87 @@ python -m pytest -q
 - Cleaned `.gitignore`: removed redundant `reports/*` / `!reports/findings.yaml`, removed `predictions/` so `predictions/holdout_predictions.csv` can be committed in Stage 4, and added `mlartifacts/`.
 - Completed the Task 5 test list and restored the Stage 2 checklist.
 - Verified `python -m pytest -q` → `4 passed` with the champion model loaded.
+
+---
+
+## Stage 3: FastAPI Service, Docker, CI, Kubernetes, and JSON Logging
+
+### Task 1 — FastAPI Service and Client Rules
+
+Implemented `app/main.py` with:
+
+- `GET /health` returning `{"status": "ok"}`.
+- `POST /predict` accepting exactly the eight fields from `PROBLEM.md` section 5.
+- `distance_km` must be `>= 0`; `fuel_price_rs` must be `<= 150`. Both rules are enforced in the pydantic schema with `Field`, so invalid requests return `422` before reaching the model.
+- `extra="forbid"` rejects unknown fields.
+
+**Files:** `app/main.py`, `tests/test_pipeline.py`
+
+**Result:** A valid request returns a float `predicted_fare_rs`; `distance_km=0` and `fuel_price_rs=150` are accepted, while `distance_km=-0.01` and `fuel_price_rs=150.01` return `422`.
+
+### Task 2 — Docker Image
+
+`Dockerfile` uses `python:3.12-slim`, installs `requirements.txt` before copying the code, copies the FastAPI app and champion model, exposes port `8000`, and starts uvicorn on `0.0.0.0:8000`.
+
+**Files:** `Dockerfile`, `.dockerignore`
+
+**Build and run:**
+
+```bash
+docker build -t mp072-api:1.0 .
+docker run --rm -p 8000:8000 mp072-api:1.0
+```
+
+**Result:** The image builds as `mp072-api:1.0`; the container serves `/health` and `/predict`, and invalid fuel returns `422`.
+
+### Task 3 — GitHub Actions CI
+
+`.github/workflows/ci.yml` triggers on every push and on pull requests to `main`, installs `requirements.txt`, and runs `pytest`.
+
+**File:** `.github/workflows/ci.yml`
+
+**Result:** The latest verified run, `46191365546` on commit `b4b51f5`, is green. The workflow uses the literal `on:` key and runs the same test command for the Stage 3 tweaks.
+
+### Task 4 — Kubernetes Deployment and Service
+
+The Kubernetes files use the exact names, image, replica count, ports, selectors, and probes from `PROBLEM.md` section 6:
+
+- Deployment `mp072-api`, `3` replicas, image `mp072-api:1.0`, container port `8000`.
+- Service `mp072-svc`, port `80` forwarding to `8000`, selector `app: mp072-api`.
+- Readiness and liveness probes on `/health`; liveness waits longer (`initialDelaySeconds: 20` vs `5`).
+
+**Files:** `k8s/deployment.yaml`, `k8s/service.yaml`
+
+### Task 5 — JSON Logging
+
+`app/main.py` configures the `logging` module with a dedicated `JSONFormatter` and a `StreamHandler(sys.stdout)`. Each prediction writes one compact JSON line to stdout; no log file is written and no personal details are logged.
+
+**File:** `app/main.py`
+
+**Example log line:**
+
+```json
+{"timestamp":"2026-11-28T21:30:10.921839Z","endpoint":"/predict","distance_km":5.2,"wait_min":4.0,"passengers":2,"hour":14,"luggage_bags":1,"fuel_price_rs":105.0,"booking":"app","zone":"Market","predicted_fare_rs":144.95}
+```
+
+### Stage 3 Checklist
+
+- [x] FastAPI `POST /predict` with exactly the eight fields
+- [x] `distance_km >= 0` and `fuel_price_rs <= 150` enforced with pydantic `Field` (422 on violation)
+- [x] `GET /health` returns `{"status": "ok"}`
+- [x] Dockerfile uses `python:3.12-slim`, installs requirements before code, exposes `8000`, and runs uvicorn on `0.0.0.0:8000`
+- [x] `.dockerignore` excludes virtualenvs, secrets, data, tests, MLflow artifacts, docs, CI, and Kubernetes files
+- [x] GitHub Actions runs pytest on every push and is green
+- [x] Kubernetes Deployment `mp072-api` with `3` replicas and image `mp072-api:1.0`
+- [x] Kubernetes Service `mp072-svc` with port `80` → `8000` and matching selector
+- [x] Readiness and liveness probes on `/health`; liveness waits longer
+- [x] JSON logging to stdout with one JSON line per prediction
+
+### Stage 3 Completion Notes
+
+- Refactored JSON logging to a dedicated `JSONFormatter`; each prediction is one compact JSON line on stdout.
+- Tightened `.dockerignore` to exclude `.venv*/`, `.env*`, `mlartifacts/`, docs, CI, and Kubernetes files; the Docker build context no longer includes the local `699 MB` virtualenv.
+- Updated CI to run on every push and on pull requests to `main`.
+- Removed the unused `Request` import from `app/main.py`.
+- Rebuilt and ran `mp072-api:1.0`; `/health` and `/predict` work and invalid fuel returns `422`.
+- `reports/findings.yaml` has no Stage 3-specific fields; its completed `data_issues` and `tracking` sections are filled, and the `monitoring` section remains intentionally null for Stage 4.

@@ -1,17 +1,31 @@
 
-.venv/
+.venv*/
+venv/
+env/
 __pycache__/
 .pytest_cache/
+.coverage
+htmlcov/
 .git/
 .dvc/
+.github/
+k8s/
 mlruns/
+mlartifacts/
 *.pyc
 *.log
+.env
+.env.*
+.vscode/
 data/
 tests/
+predictions/
+reports/
+README.md
+PROBLEM.md
+STUDENT_HANDBOOK.md
+GROUP.md
 
 # Generated files
 mlflow.db
 *.db
-predictions/
-reports/
