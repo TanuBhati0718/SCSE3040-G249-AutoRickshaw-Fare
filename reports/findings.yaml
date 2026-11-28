@@ -44,10 +44,10 @@ monitoring:
     fuel_price_rs: 5.313458
   most_drifted_feature: fuel_price_rs
   mae_by_group:
-    Station Area: null
-    Market: null
-    Outskirts: null
-  worst_served_group: null
+    Station Area: 45.551893
+    Market: 38.62556
+    Outskirts: 102.031746
+  worst_served_group: Outskirts
   mae_v1_on_check: null
   mae_v2_on_check: null
   decision: null
